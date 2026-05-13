@@ -1,0 +1,6 @@
+@VisitorApi_HostAddress = http://localhost:5142
+
+GET {{VisitorApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
