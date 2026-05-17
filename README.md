@@ -4,15 +4,17 @@ A learning/demo project demonstrating how to build an **AI-powered assistant usi
 
 ## 🎯 Overview
 
-This project showcases the integration of AI models with external systems through the Model Context Protocol (MCP). Users can interact with the system using plain English to create, approve, and view visitor records, while the AI intelligently calls backend APIs via MCP tools.
+This project showcases the integration of AI models with external systems through the Model Context Protocol (MCP). It demonstrates **automatic API discovery and tool generation** - no manual tool definitions needed! Users interact using plain English, while OpenAI intelligently calls auto-discovered backend APIs.
 
 ### Key Features
 
 - ✅ **Natural Language Interface** - Interact using plain English commands
-- ✅ **Automated Tool Calling** - AI intelligently detects and calls appropriate backend APIs
+- ✅ **Automatic API Discovery** - Reflection Engine auto-discovers endpoints from OpenAPI specs
+- ✅ **Auto-Generated Tools** - Discovery Engine creates MCP tools without manual work
+- ✅ **Automated Tool Calling** - OpenAI intelligently detects and calls appropriate APIs
 - ✅ **Visitor Management** - Create, approve, and view visitor records
-- ✅ **Local LLM Support** - Uses Ollama (Phi3 mini) for privacy and zero API costs
-- ✅ **Clean Architecture** - Clear separation between AI layer and backend logic
+- ✅ **OpenAI Integration** - Uses gpt-4o-mini for powerful, reliable AI
+- ✅ **Clean Architecture** - Clear separation with automatic discovery pipeline
 
 ## 🏗️ Architecture
 
@@ -120,9 +122,11 @@ This project showcases the integration of AI models with external systems throug
 
 | Layer | Technology | Purpose |
 |-------|-----------|---------|
-| **AI/LLM** | Ollama + Phi3:mini (3.8B params) | Local LLM inference |
+| **AI/LLM** | OpenAI (gpt-4o-mini) | Cloud-based LLM with tool calling |
+| **API Discovery** | Reflection Engine | Automatic endpoint discovery from OpenAPI |
+| **Tool Generation** | Discovery Engine | Auto-generates MCP tools from metadata |
 | **MCP Server** | Node.js + axios | Tool definitions & handlers |
-| **Backend API** | ASP.NET Core (.NET 10.0) | REST API endpoints |
+| **Backend API** | ASP.NET Core (.NET 10.0) with OpenAPI | REST API endpoints + OpenAPI spec |
 | **Data Store** | In-Memory List | Temporary storage |
 
 ## 🚀 Quick Start
@@ -131,15 +135,15 @@ This project showcases the integration of AI models with external systems throug
 
 - Node.js v18+
 - .NET 10.0 SDK
-- Ollama with phi3:mini model installed
+- OpenAI API Key (get from https://platform.openai.com/api-keys)
 
 ### Installation & Setup
 
-1. **Install Ollama and Phi3 Model**
-   ```bash
-   # Download Ollama from https://ollama.ai
-   # Pull the model
-   ollama pull phi3:mini
+1. **Configure OpenAI API Key** (Terminal 1)
+   ```powershell
+   cd mcp-server
+   cp .env.example .env
+   # Edit .env and add your OpenAI API key
    ```
 
 2. **Start Backend API** (Terminal 1)
@@ -147,19 +151,22 @@ This project showcases the integration of AI models with external systems throug
    cd VisitorApi
    dotnet run
    # Backend runs on http://localhost:5142
+   # OpenAPI spec at: http://localhost:5142/openapi/v1.json
    ```
 
-3. **Start Ollama** (Terminal 2)
+3. **Run Reflection Engine** (Terminal 2) - ONE TIME SETUP
    ```powershell
-   ollama serve
-   # Ollama runs on http://localhost:11434
+   cd mcp-server
+   node reflection/reflect.js
+   # Auto-discovers all API endpoints
+   # Generates: discovery/apiMetadata.json
    ```
 
 4. **Start MCP Server** (Terminal 3)
    ```powershell
    cd mcp-server
-   npm install
-   node index-ollama.js
+   npm install  # if not already done
+   node index.js
    ```
 
 ## 💡 Usage Examples
@@ -210,22 +217,36 @@ MCP/
 This project demonstrates:
 
 1. **MCP Concept** - How AI models use tools/functions to interact with external systems
-2. **Layered Architecture** - Clear separation: UI → AI → MCP → Backend → Data
-3. **Tool Calling** - AI understanding intent and calling appropriate functions
-4. **Local LLMs** - Building with Ollama instead of paid APIs
-5. **REST API Design** - Simple, RESTful backend
-6. **Integration Patterns** - How different technologies communicate
+2. **Automatic API Discovery** - Reflection Engine auto-discovers endpoints from OpenAPI specs
+3. **Dynamic Tool Generation** - Discovery Engine creates MCP tools without manual work
+4. **Layered Architecture** - Clear separation: UI → AI → Auto-Discovery → MCP → Backend → Data
+5. **Tool Calling with OpenAI** - Using OpenAI's native tool calling with auto-generated tools
+6. **REST API with OpenAPI** - ASP.NET Core exposing standard OpenAPI documentation
+7. **Metadata-Driven Design** - Single source of truth (apiMetadata.json) drives everything
+8. **Integration Patterns** - How different technologies communicate through automated discovery
 
 ## 📊 Data Flow Example
 
 **User says:** "create a visitor named Asif for interview"
 
+### Setup Phase (One-time)
+1. **Reflection Engine Discovery** - Run `node reflection/reflect.js`
+   - Fetches OpenAPI spec from ASP.NET Core
+   - Discovers all endpoints automatically
+   - Generates `discovery/apiMetadata.json`
+
+2. **Tool Generation** - DiscoveryEngine reads metadata
+   - Creates MCP tools in OpenAI format
+   - Tools ready for AI model
+
+### Execution Phase (Every user interaction)
 1. **Input Processing** - User input received
-2. **AI Processing** - Ollama analyzes intent and generates tool call
-3. **Tool Extraction** - MCP server extracts tool call and normalizes arguments
-4. **Backend Call** - HTTP POST to `/api/visitors/create`
-5. **Processing** - VisitorService creates visitor with "Pending" status
-6. **Response Display** - Success message shown to user
+2. **AI Processing** - OpenAI receives auto-generated tools
+3. **Tool Selection** - OpenAI calls appropriate tool
+4. **Tool Execution** - Handler queries DiscoveryEngine for endpoint info
+5. **Backend Call** - HTTP POST to `/api/visitors/create`
+6. **Processing** - VisitorService creates visitor with "Pending" status
+7. **Response Display** - OpenAI generates natural language response
 
 ## 🔐 Security Note
 
@@ -240,7 +261,29 @@ This is a learning/demo project. For production use, it can be enhanced with:
 
 ## 📚 Documentation
 
-For detailed architecture information, see [docs/architecture.md](docs/architecture.md)
+For detailed architecture information:
+- **Complete Architecture:** [docs/architecture.md](docs/architecture.md)
+- **Reflection Engine:** [mcp-server/reflection/README.md](mcp-server/reflection/README.md)
+- **Discovery Engine:** [mcp-server/discovery/README.md](mcp-server/discovery/README.md)
+- **Quick Start Guide:** [mcp-server/reflection/QUICKSTART.md](mcp-server/reflection/QUICKSTART.md)
+
+---
+
+## 🎯 Architecture Evolution
+
+### Version 1.0 (Original)
+- Local Ollama LLM
+- Hardcoded MCP tools
+- Manual tool maintenance
+
+### Version 2.0 (Current) ✨
+- ✨ OpenAI API (gpt-4o-mini)
+- ✨ Reflection Engine (auto-discovers endpoints)
+- ✨ Discovery Engine (auto-generates tools)
+- ✨ Zero manual tool maintenance
+- ✨ Metadata-driven architecture
+
+**Key Improvement:** Add endpoint in backend → Run reflection → Tool available automatically! 🚀
 
 ---
 

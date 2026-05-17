@@ -1,0 +1,46 @@
+{
+  "baseUrl": "http://localhost:5142",
+  "endpoints": [
+    {
+      "path": "/api/visitors/create",
+      "method": "POST",
+      "name": "createVisitor",
+      "description": "Create a new visitor record",
+      "parameters": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Full name of the visitor"
+        },
+        {
+          "name": "purpose",
+          "type": "string",
+          "required": true,
+          "description": "Purpose of the visit"
+        }
+      ]
+    },
+    {
+      "path": "/api/visitors/approve",
+      "method": "POST",
+      "name": "approveVisitor",
+      "description": "Approve a pending visitor by their ID",
+      "parameters": [
+        {
+          "name": "id",
+          "type": "number",
+          "required": true,
+          "description": "The visitor ID to approve"
+        }
+      ]
+    },
+    {
+      "path": "/api/visitors/history",
+      "method": "GET",
+      "name": "getVisitorHistory",
+      "description": "Retrieve all visitor records",
+      "parameters": []
+    }
+  ]
+}

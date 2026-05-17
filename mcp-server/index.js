@@ -17,7 +17,7 @@ async function chat(userInput) {
   messages.push({ role: "user", content: userInput });
 
   const response = await openai.chat.completions.create({
-    model: "gpt-3.5-turbo",
+    model: "gpt-4o-mini",
     messages,
     tools,
   });
@@ -26,6 +26,14 @@ async function chat(userInput) {
 
   // If AI wants to call a tool
   if (message.tool_calls) {
+    // Step 1: Add the assistant's message with tool_calls (REQUIRED by OpenAI)
+    messages.push({
+      role: "assistant",
+      content: message.content,
+      tool_calls: message.tool_calls,
+    });
+
+    // Step 2: Add tool results for each tool call
     for (const toolCall of message.tool_calls) {
       const name = toolCall.function.name;
       const args = JSON.parse(toolCall.function.arguments);
@@ -41,7 +49,7 @@ async function chat(userInput) {
 
     // Ask AI again with tool result
     const finalResponse = await openai.chat.completions.create({
-      model: "gpt-3.5-turbo", // updated to use the same model as the first call
+      model: "gpt-4o-mini", // updated to use the same model as the first call
       messages,
     });
 

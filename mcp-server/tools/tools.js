@@ -1,42 +1,17 @@
-export const tools = [
-  {
-    type: "function",
-    function: {
-      name: "createVisitor",
-      description: "Create a new visitor",
-      parameters: {
-        type: "object",
-        properties: {
-          name: { type: "string" },
-          purpose: { type: "string" }
-        },
-        required: ["name", "purpose"]
-      }
-    }
-  },
-  {
-    type: "function",
-    function: {
-      name: "approveVisitor",
-      description: "Approve a visitor by ID",
-      parameters: {
-        type: "object",
-        properties: {
-          id: { type: "number" }
-        },
-        required: ["id"]
-      }
-    }
-  },
-  {
-    type: "function",
-    function: {
-      name: "getVisitorHistory",
-      description: "Get all visitors",
-      parameters: {
-        type: "object",
-        properties: {}
-      }
-    }
-  }
-];
+import { discoveryEngine } from "../discovery/DiscoveryEngine.js";
+
+// Initialize discovery engine
+discoveryEngine.loadMetadata();
+const discoveredTools = discoveryEngine.discoverTools();
+
+export const tools = discoveredTools;
+
+/**
+ * BEFORE: Tools were hardcoded ❌
+ * NOW: Tools are auto-discovered from apiMetadata.json ✅
+ * 
+ * If you add a new endpoint to ASP.NET Core:
+ * 1. Add it to apiMetadata.json
+ * 2. Restart the server
+ * 3. Tool is automatically available!
+ */

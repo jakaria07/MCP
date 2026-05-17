@@ -1,20 +1,40 @@
 import axios from "axios";
-import { config } from "../config/config.js";
+import { discoveryEngine } from "../discovery/DiscoveryEngine.js";
 
-export async function handleToolCall(name, args) {
-  const { apiUrl, endpoints } = config;
-  
-  switch (name) {
-    case "createVisitor":
-      return axios.post(`${apiUrl}${endpoints.createVisitor}`, args);
+/**
+ * DISCOVERY-BASED HANDLER
+ * 
+ * Instead of hardcoding which endpoint to call for each tool,
+ * this gets the endpoint info from the discovery engine.
+ */
 
-    case "approveVisitor":
-      return axios.post(`${apiUrl}${endpoints.approveVisitor}`, args);
+export async function handleToolCall(toolName, args) {
+  // Get the endpoint info from discovery engine
+  const endpointMetadata = discoveryEngine.getToolMetadata(toolName);
 
-    case "getVisitorHistory":
-      return axios.get(`${apiUrl}${endpoints.getVisitorHistory}`);
+  if (!endpointMetadata) {
+    throw new Error(`Tool "${toolName}" not found in API metadata`);
+  }
 
-    default:
-      throw new Error("Unknown tool");
+  const { baseUrl } = discoveryEngine.metadata;
+  const { path: endpoint, method } = endpointMetadata;
+  const url = `${baseUrl}${endpoint}`;
+
+  console.log(`📤 Calling: ${method} ${endpoint}`);
+
+  try {
+    // Make the API call based on the HTTP method
+    if (method.toUpperCase() === "GET") {
+      return await axios.get(url);
+    } else if (method.toUpperCase() === "POST") {
+      return await axios.post(url, args);
+    } else if (method.toUpperCase() === "PUT") {
+      return await axios.put(url, args);
+    } else if (method.toUpperCase() === "DELETE") {
+      return await axios.delete(url);
+    }
+  } catch (error) {
+    console.error(`❌ API call failed: ${error.message}`);
+    throw error;
   }
 }

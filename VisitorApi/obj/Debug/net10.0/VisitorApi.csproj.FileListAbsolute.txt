@@ -97,3 +97,4 @@ D:\Project\AI\MCP\VisitorApi\obj\Debug\net10.0\refint\VisitorApi.dll
 D:\Project\AI\MCP\VisitorApi\obj\Debug\net10.0\VisitorApi.pdb
 D:\Project\AI\MCP\VisitorApi\obj\Debug\net10.0\VisitorApi.genruntimeconfig.cache
 D:\Project\AI\MCP\VisitorApi\obj\Debug\net10.0\ref\VisitorApi.dll
+D:\Project\AI\MCP\VisitorApi\obj\Debug\net10.0\VisitorApi.sourcelink.json
